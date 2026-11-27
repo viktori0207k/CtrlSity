@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2b2620">
+  <title>Контр-Сити — студенческий профиль</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #2b2620;
+      --parchment: #f4e9cf;
+      --parchment-dark: #e7d7b1;
+      --wood: #7a5731;
+      --wood-dark: #4a331e;
+      --wood-darker: #33220f;
+      --ink: #3b2a1a;
+      --muted: #7d6b52;
+      --grass: #5f8f4a;
+      --grass-dark: #4a7339;
+      --stone: #6e6a5e;
+      --stone-light: #8b8578;
+      --roof: #8a4a2b;
+      --roof-dark: #6b3a20;
+      --gold: #d9a13c;
+      --gold-dark: #a8761f;
+      --blue: #3a6ea5;
+      --blue-light: #6fa3d8;
+      --water: #4d9eaa;
+      --shadow: 0 10px 26px rgb(20 12 4 / 35%);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, #37312a 24%, transparent 25%) 0 0 / 22px 22px,
+        radial-gradient(circle, #322c25 24%, transparent 25%) 11px 11px / 22px 22px,
+        var(--bg);
+      color: var(--ink);
+      font-family: "Pixelify Sans", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      image-rendering: pixelated;
+    }
+
+    h1, h2, .press {
+      font-family: "Press Start 2P", "Pixelify Sans", monospace;
+      line-height: 1.4;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(100%, 760px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 16px 100px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #8a6438, #6b4a28);
+      box-shadow: inset 0 3px 0 rgb(255 255 255 / 15%), var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      place-items: center;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #b98a3e, #8a5f24);
+      font-size: 24px;
+      box-shadow: inset 0 -4px 0 rgb(0 0 0 / 22%);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: #ffe9b8;
+      font-size: 13px;
+      text-shadow: 2px 2px 0 var(--wood-darker);
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: #f0dcae;
+      font-size: 13px;
+    }
+
+    .balances {
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .balance {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      background: var(--parchment);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%);
+    }
+
+    .balance strong { font-size: 13px; }
+    .balance.xp strong { color: #3e7d2c; }
+    .balance.coins strong { color: var(--gold-dark); }
+    .balance.diamonds strong { color: #2c6fa8; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #ffe9b8;
+      font-size: 14px;
+      text-shadow: 2px 2px 0 #241a0e;
+    }
+
+    .section-heading p {
+      margin: 6px 0 0;
+      color: #d8cba8;
+      font-size: 14px;
+    }
+
+    .level-card, .card {
+      border: 3px solid var(--wood-darker);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #8a6438, #6b4a28);
+      box-shadow: inset 0 3px 0 rgb(255 255 255 / 15%), var(--shadow);
+      color: var(--ink);
+    }
+
+    .level-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .owl {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
+      place-items: center;
+      border: 3px solid var(--wood-darker);
+      border-radius: 12px;
+      background: var(--parchment);
+      font-size: 30px;
+      box-shadow: inset 0 -4px 0 rgb(0 0 0 / 12%);
+    }
+
+    .level-info { flex: 1; min-width: 0; }
+
+    .level-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .level-line strong {
+      color: #ffe9b8;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      text-shadow: 2px 2px 0 var(--wood-darker);
+    }
+
+    .level-line span { color: #f0dcae; }
+
+    .progress {
+      height: 14px;
+      overflow: hidden;
+      border: 3px solid var(--wood-darker);
+      border-radius: 8px;
+      background: #3c2c16;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg, #8fd064 0 8px, #74b84e 8px 16px);
+      transition: width .35s ease;
+    }
+
+    /* ===== Карта города ===== */
+    .map-shell {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 12px;
+      border: 4px solid var(--wood-darker);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle, #6ba14f 25%, transparent 26%) 0 0 / 18px 18px,
+        radial-gradient(circle, #5d9344 25%, transparent 26%) 9px 9px / 18px 18px,
+        var(--grass);
+      box-shadow: var(--shadow);
+    }
+
+    .map-label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 3px 14px;
+      padding: 7px 11px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 9px;
+      background: var(--parchment);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .map-label span:last-child { color: var(--muted); font-weight: 400; }
+
+    .city-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(92px, auto));
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 4px solid #4d4a41;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 50% 40%, var(--stone-light) 18%, transparent 19%) 0 0 / 22px 22px,
+        radial-gradient(circle at 50% 40%, #7c766a 18%, transparent 19%) 11px 11px / 22px 22px,
+        var(--stone);
+    }
+
+    /* Брусчатые дорожки */
+    .city-grid::before {
+      position: absolute;
+      z-index: 0;
+      inset: 12% 0;
+      border-top: 10px solid rgb(240 230 200 / 30%);
+      border-bottom: 10px solid rgb(240 230 200 / 30%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .city-grid::after {
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 10px;
+      transform: translateX(-50%);
+      background: rgb(240 230 200 / 26%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .building, .fountain {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      border: 3px solid var(--wood-darker);
+      border-radius: 9px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Домик: черепичная крыша + кремовая стена */
+    .building {
+      display: flex;
+      min-height: 88px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      padding: 30px 5px 8px;
+      background:
+        repeating-linear-gradient(90deg, var(--roof) 0 11px, var(--roof-dark) 11px 22px) top / 100% 42% no-repeat,
+        linear-gradient(180deg, #f6ebca, #e6d4a8) bottom / 100% 58% no-repeat;
+      box-shadow: 0 5px 0 rgb(30 18 6 / 45%);
+    }
+
+    .building::before {
+      position: absolute;
+      z-index: 1;
+      inset: auto 0 42% 0;
+      height: 4px;
+      background: #5a3419;
+      content: "";
+      pointer-events: none;
+    }
+
+    .building:hover, .building:focus-visible {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+      outline: none;
+    }
+
+    .building:active { transform: translateY(1px); }
+
+    .building .icon { font-size: 25px; line-height: 1; }
+
+    .building .name {
+      max-width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .building .hint {
+      color: #6f5a3c;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .admin { grid-area: 1 / 1; }
+    .profile-building { grid-area: 1 / 3; }
+    .custom-shop { grid-area: 2 / 1; }
+    .coffee { grid-area: 2 / 3; }
+    .library { grid-area: 3 / 1; }
+    .main-building { grid-area: 3 / 3; }
+    .bulletin { grid-area: 4 / 1; }
+    .gazebo { grid-area: 4 / 3; }
+
+    .fountain {
+      grid-area: 2 / 2 / 4 / 3;
+      display: grid;
+      min-height: 120px;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+      border: 5px solid #9a948a;
+      outline: 3px solid var(--wood-darker);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #bdeff0, #5fb6c2 40%, #2d7586 68%, #1c4b58 72%);
+      box-shadow: 0 5px 0 rgb(30 18 6 / 45%);
+      color: #fff;
+    }
+
+    .fountain .icon { font-size: 30px; filter: drop-shadow(0 2px 0 rgb(0 0 0 / 30%)); }
+    .fountain .name { font-size: 10px; font-weight: 800; text-shadow: 1px 1px 0 rgb(0 0 0 / 45%); }
+
+    .map-note {
+      position: relative;
+      z-index: 1;
+      margin: 14px auto 0;
+      width: max-content;
+      max-width: calc(100% - 10px);
+      padding: 6px 12px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 9px;
+      background: var(--parchment);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .primary-btn, .secondary-btn, .danger-btn {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: filter .15s ease, transform .15s ease, opacity .15s ease;
+    }
+
+    .primary-btn {
+      color: #3b2504;
+      background: linear-gradient(180deg, #f2c04a, #cf9426);
+      box-shadow: 0 4px 0 var(--wood-darker), inset 0 3px 0 rgb(255 255 255 / 35%);
+    }
+
+    .secondary-btn {
+      color: #ffe9b8;
+      background: linear-gradient(180deg, #7a5731, #5d3f22);
+      box-shadow: 0 4px 0 var(--wood-darker), inset 0 3px 0 rgb(255 255 255 / 12%);
+    }
+
+    .danger-btn {
+      color: #ffe9e9;
+      background: linear-gradient(180deg, #a04636, #7d3226);
+      box-shadow: 0 4px 0 #4c1a12, inset 0 3px 0 rgb(255 255 255 / 15%);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover, .danger-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .primary-btn:active, .secondary-btn:active, .danger-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-darker);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+      filter: grayscale(.5);
+    }
+
+    .daily-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .daily-card h3, .card h3 {
+      margin: 0;
+      color: #ffe9b8;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      text-shadow: 2px 2px 0 var(--wood-darker);
+    }
+
+    .daily-card p, .card p {
+      margin: 7px 0 0;
+      color: #f0e4c4;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      flex: 0 0 76px;
+      place-items: center;
+      border: 3px solid var(--wood-darker);
+      border-radius: 14px;
+      background: var(--parchment);
+      font-size: 42px;
+      box-shadow: inset 0 -4px 0 rgb(0 0 0 / 12%);
+    }
+
+    .profile-hero h2 {
+      margin: 0;
+      font-size: 13px;
+      color: #ffe9b8;
+      text-shadow: 2px 2px 0 var(--wood-darker);
+    }
+
+    .profile-hero p { margin: 7px 0 0; color: #f0dcae; font-size: 14px; }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 13px 8px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      background: var(--parchment);
+      text-align: center;
+      box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%);
+    }
+
+    .stat strong { display: block; margin-top: 4px; font-size: 18px; }
+    .stat span { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .card { padding: 16px; margin-bottom: 14px; }
+
+    .achievement-list, .ranking-list, .settings-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .achievement, .rank-row, .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      background: var(--parchment);
+      box-shadow: inset 0 -3px 0 rgb(0 0 0 / 10%);
+    }
+
+    .achievement.locked { opacity: .47; }
+
+    .achievement .badge {
+      display: grid;
+      width: 41px;
+      height: 41px;
+      flex: 0 0 41px;
+      place-items: center;
+      border: 2px solid var(--wood-darker);
+      border-radius: 9px;
+      background: linear-gradient(180deg, #f2c04a, #cf9426);
+      font-size: 21px;
+    }
+
+    .achievement strong, .rank-info strong { display: block; font-size: 14px; }
+    .achievement small, .rank-info small { color: var(--muted); font-size: 12px; }
+
+    .rank-row { gap: 9px; }
+    .rank-position {
+      width: 30px;
+      color: var(--gold-dark);
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .rank-avatar {
+      display: grid;
+      width: 41px;
+      height: 41px;
+      flex: 0 0 41px;
+      place-items: center;
+      border: 2px solid var(--wood-darker);
+      border-radius: 9px;
+      background: var(--parchment-dark);
+      font-size: 22px;
+    }
+
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-info small { display: block; margin-top: 3px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+
+    .tag {
+      padding: 3px 7px;
+      border: 2px solid #2c4a68;
+      border-radius: 6px;
+      color: #eaf3ff;
+      background: #3a6ea5;
+      box-shadow: inset 0 -2px 0 rgb(0 0 0 / 20%);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rank-xp {
+      color: #3e7d2c;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .settings-row {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .settings-row .row-copy { flex: 1; min-width: 150px; }
+    .settings-row .row-copy strong { font-size: 14px; }
+    .settings-row .row-copy p { margin: 3px 0 0; }
+
+    .avatar-options {
+      display: flex;
+      gap: 6px;
+    }
+
+    .avatar-choice {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 3px solid var(--wood-darker);
+      border-radius: 9px;
+      background: var(--parchment-dark);
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    .avatar-choice.selected {
+      background: #fff3d6;
+      border-color: #2c4a68;
+      box-shadow: 0 0 0 3px rgb(58 110 165 / 40%);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 5;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+      border: 3px solid var(--wood-darker);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(180deg, #7a5731, #5a3d20);
+      box-shadow: 0 -6px 20px rgb(20 12 4 / 40%);
+    }
+
+    .nav-btn {
+      display: grid;
+      min-height: 57px;
+      place-items: center;
+      gap: 2px;
+      border: 0;
+      border-radius: 9px;
+      color: #f0dcae;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-btn.active { color: #3b2504; background: linear-gradient(180deg, #f2c04a, #cf9426); box-shadow: inset 0 2px 0 rgb(255 255 255 / 40%); }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      background: rgb(20 12 4 / 60%);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(100%, 500px);
+      max-height: min(82vh, 720px);
+      overflow: auto;
+      padding: 20px;
+      border: 4px solid var(--wood-darker);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f7edd2, #eddfb9);
+      color: var(--ink);
+      box-shadow: 0 20px 60px rgb(20 12 4 / 55%), inset 0 0 0 3px #d9c48f;
+      animation: rise .18s ease-out;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 12px;
+      text-shadow: none;
+    }
+
+    .modal-head p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+
+    .close-btn {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border: 3px solid var(--wood-darker);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--parchment-dark);
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      background: var(--parchment);
+      box-shadow: inset 0 -3px 0 rgb(0 0 0 / 10%);
+    }
+
+    .item-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      border: 2px solid var(--wood-darker);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f2c04a, #cf9426);
+      font-size: 28px;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-info strong { display: block; font-size: 15px; }
+    .item-info small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .modal-actions > button { flex: 1 1 135px; }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 50%;
+      bottom: 92px;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 12px 16px;
+      transform: translate(50%, 15px);
+      border: 3px solid var(--wood-darker);
+      border-radius: 10px;
+      color: #ffe9b8;
+      background: linear-gradient(180deg, #4a331e, #33220f);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .toast.show { transform: translate(50%, 0); opacity: 1; }
+
+    .small-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .modal .small-note, .modal .card p { color: var(--muted); }
+
+    .modal .card {
+      background: var(--parchment-dark);
+      border-color: #b09a68;
+    }
+
+    .modal .card h3 {
+      color: var(--ink);
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 16px;
+      text-shadow: none;
+    }
+
+    .modal .card p { color: var(--muted); }
+
+    @media (min-width: 600px) {
+      .app { padding-top: 25px; }
+      .city-grid { grid-template-rows: repeat(4, minmax(110px, auto)); gap: 16px; }
+      .building { min-height: 100px; }
+      .building .icon { font-size: 30px; }
+      .building .name { font-size: 12px; }
+      .fountain { min-height: 150px; }
+      .modal-backdrop { align-items: center; }
+    }
+
+    @media (max-width: 390px) {
+      .app { padding-right: 11px; padding-left: 11px; }
+      .brand h1 { font-size: 11px; }
+      .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
+      .balance { padding: 5px 6px; font-size: 11px; }
+      .city-grid { gap: 8px; grid-template-rows: repeat(4, minmax(80px, auto)); }
+      .building { min-height: 78px; padding: 26px 3px 7px; }
+      .building .icon { font-size: 22px; }
+      .building .name { font-size: 10px; }
+      .building .hint { font-size: 8px; }
+      .fountain { min-height: 100px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🏰</div>
+        <div>
+          <h1>Контр-Сити</h1>
+          <p>Твой студенческий город</p>
+        </div>
+      </div>
+      <div class="balances" aria-label="Баланс">
+        <div class="balance xp">✨ <strong id="topXp">0</strong> XP</div>
+        <div class="balance coins">🪙 <strong id="topCoins">0</strong></div>
+        <div class="balance diamonds">💎 <strong id="topDiamonds">0</strong></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Главная: карта города -->
+      <section class="view active" id="view-map" aria-label="Карта города">
+        <div class="section-heading">
+          <div>
+            <h2>Карта города</h2>
+            <p>Выбирай здание, чтобы посмотреть, что внутри</p>
+          </div>
+        </div>
+
+        <div class="level-card">
+          <div class="owl" aria-hidden="true">🦉</div>
+          <div class="level-info">
+            <div class="level-line">
+              <strong>Уровень <span id="mapLevel">1</span></strong>
+              <span id="mapXpProgress">0 / 100 XP</span>
+            </div>
+            <div class="progress" aria-label="Прогресс уровня">
+              <div class="progress-fill" id="mapProgress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-shell">
+          <div class="map-label">
+            <span>📍 Кампус Контр-Сити</span>
+            <span>Нажми на здание</span>
+          </div>
+
+          <div class="city-grid">
+            <button class="building admin" data-place="admin" aria-label="Администрация">
+              <span class="icon">🏛️</span>
+              <span class="name">Администрация</span>
+              <span class="hint">Мэрия города</span>
+            </button>
+
+            <button class="building profile-building" data-place="profile" aria-label="Профиль студента">
+              <span class="icon" id="mapAvatar">👤</span>
+              <span class="name">Профиль студента</span>
+              <span class="hint">Твой герой</span>
+            </button>
+
+            <button class="building custom-shop" data-place="custom" aria-label="Магазин кастомизации">
+              <span class="icon">🛍️</span>
+              <span class="name">Кастомизация</span>
+              <span class="hint">Одежда для аватара и Совы</span>
+            </button>
+
+            <button class="building coffee" data-place="coffee" aria-label="Кофейня и магазин мерча">
+              <span class="icon">☕</span>
+              <span class="name">Кофейня и мерч</span>
+              <span class="hint">Покупки за алмазы</span>
+            </button>
+
+            <button class="building library" data-place="library" aria-label="Библиотека">
+              <span class="icon">📚</span>
+              <span class="name">Библиотека</span>
+              <span class="hint">Знания и открытия</span>
+            </button>
+
+            <button class="fountain" data-place="fountain" aria-label="Центральный фонтан">
+              <span class="icon">⛲</span>
+              <span class="name">Фонтан</span>
+            </button>
+
+            <button class="building main-building" data-place="main" aria-label="Главный корпус АГУ">
+              <span class="icon">🎓</span>
+              <span class="name">Главный корпус АГУ</span>
+              <span class="hint">Учись и прокачивайся</span>
+            </button>
+
+            <button class="building bulletin" data-place="bulletin" aria-label="Доска объявлений">
+              <span class="icon">📌</span>
+              <span class="name">Доска объявлений</span>
+              <span class="hint">Мероприятия и активности</span>
+            </button>
+
+            <button class="building gazebo" data-place="gazebo" aria-label="Студенческая беседка">
+              <span class="icon">🪑</span>
+              <span class="name">Беседка</span>
+              <span class="hint">Коворкинг студентов</span>
+            </button>
+          </div>
+
+          <p class="map-note">🏮 Кампус открыт — загляни на мероприятие!</p>
+        </div>
+
+        <div class="card daily-card">
+          <div>
+            <h3>🎯 Демо-активность</h3>
+            <p>Пройди активность, получи XP и монеты. Алмаз может выпасть случайно.</p>
+          </div>
+          <button class="primary-btn" id="quickActivity">Пройти</button>
+        </div>
+      </section>
+
+      <!-- Профиль игрока -->
+      <section class="view" id="view-profile" aria-label="Профиль">
+        <div class="section-heading">
+          <div>
+            <h2>Профиль героя</h2>
+            <p>Твой путь в Контр-Сити</p>
+          </div>
+        </div>
+
+        <div class="card profile-hero">
+          <div class="avatar" id="profileAvatar">👤</div>
+          <div>
+            <h2 id="playerName">Студент</h2>
+            <p>Уровень <strong id="profileLevel">1</strong> · Новичок кампуса</p>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="stat"><span>✨ Опыт</span><strong id="profileXp">0</strong></div>
+          <div class="stat"><span>🪙 Монеты</span><strong id="profileCoins">0</strong></div>
+          <div class="stat"><span>💎 Алмазы</span><strong id="profileDiamonds">0</strong></div>
+        </div>
+
+        <div class="card">
+          <h3>Прогресс уровня</h3>
+          <p id="profileXpProgress">0 / 100 XP до следующего уровня</p>
+          <div class="progress" style="margin-top: 12px">
+            <div class="progress-fill" id="profileProgress"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🏆 Достижения</h3>
+          <div class="achievement-list" id="achievementList"></div>
+        </div>
+      </section>
+
+      <!-- Рейтинг -->
+      <section class="view" id="view-ranking" aria-label="Рейтинг студентов">
+        <div class="section-heading">
+          <div>
+            <h2>Рейтинг города</h2>
+            <p>Топ-10 студентов по опыту</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ranking-list" id="rankingList"></div>
+          <p class="small-note">Теги отмечают навыки, подтверждённые участием в активностях.</p>
+        </div>
+      </section>
+
+      <!-- Настройки -->
+      <section class="view" id="view-settings" aria-label="Настройки">
+        <div class="section-heading">
+          <div>
+            <h2>Настройки</h2>
+            <p>Персонализируй свой профиль</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="settings-list">
+            <div class="settings-row">
+              <div class="row-copy">
+                <strong>Аватар профиля</strong>
+                <p>Выбери героя для своего профиля</p>
+              </div>
+              <div class="avatar-options" id="avatarOptions"></div>
+            </div>
+            <div class="settings-row">
+              <div class="row-copy">
+                <strong>Демо-данные</strong>
+                <p>Сбросить сохранённый прогресс на этом устройстве</p>
+              </div>
+              <button class="secondary-btn" id="resetButton">Сбросить</button>
+            </div>
+            <div class="settings-row">
+              <div class="row-copy">
+                <strong>Выход</strong>
+                <p>Завершить демо-сеанс</p>
+              </div>
+              <button class="danger-btn" id="logoutButton">Выйти</button>
+            </div>
+          </div>
+          <p class="small-note">Прогресс хранится в localStorage этого браузера. Это демонстрационный прототип — реальные аккаунты и покупки не подключены.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button class="nav-btn active" data-view="map">
+      <span class="nav-icon">🗺️</span><span>Карта</span>
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <span class="nav-icon">👤</span><span>Профиль</span>
+    </button>
+    <button class="nav-btn" data-view="ranking">
+      <span class="nav-icon">🏆</span><span>Рейтинг</span>
+    </button>
+    <button class="nav-btn" data-view="settings">
+      <span class="nav-icon">⚙️</span><span>Настройки</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle"></h2>
+          <p id="modalSubtitle"></p>
+        </div>
+        <button class="close-btn" id="closeModal" aria-label="Закрыть">×</button>
+      </div>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "contrCityDemo_v1";
+      const AVATARS = ["👤", "🧙", "🛡️", "🦊", "🐺", "🧝"];
+      const DIAMOND_CHANCE = 0.25;
+
+      const defaultState = {
+        xp: 0,
+        coins: 10,
+        diamonds: 1,
+        avatar: "👤",
+        name: "Студент",
+        boughtHat: false,
+        boughtShirt: false,
+        activities: 0,
+        hasSpeakerTag: false
+      };
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!saved || typeof saved !== "object") return { ...defaultState };
+          return { ...defaultState, ...saved };
+        } catch {
+          return { ...defaultState };
+        }
+      }
+
+      let state = loadState();
+      let toastTimer;
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function levelForXp(xp) {
+        return Math.floor(xp / 100) + 1;
+      }
+
+      function render() {
+        const level = levelForXp(state.xp);
+        const currentLevelXp = state.xp % 100;
+        const progressPercent = currentLevelXp;
+
+        $("#topXp").textContent = state.xp;
+        $("#topCoins").textContent = state.coins;
+        $("#topDiamonds").textContent = state.diamonds;
+        $("#mapLevel").textContent = level;
+        $("#mapXpProgress").textContent = `${currentLevelXp} / 100 XP`;
+        $("#mapProgress").style.width = `${progressPercent}%`;
+
+        $("#profileLevel").textContent = level;
+        $("#profileXp").textContent = state.xp;
+        $("#profileCoins").textContent = state.coins;
+        $("#profileDiamonds").textContent = state.diamonds;
+        $("#profileXpProgress").textContent = `${currentLevelXp} / 100 XP до следующего уровня`;
+        $("#profileProgress").style.width = `${progressPercent}%`;
+
+        $("#profileAvatar").textContent = state.avatar;
+        $("#mapAvatar").textContent = state.avatar;
+        $("#playerName").textContent = state.name;
+
+        renderAchievements();
+        renderAvatarOptions();
+        renderRanking();
+      }
+
+      function renderAchievements() {
+        const achievements = [
+          {
+            icon: "🌱",
+            title: "Первый шаг",
+            description: "Пройти первую активность",
+            unlocked: state.activities >= 1
+          },
+          {
+            icon: "📚",
+            title: "Знаток кампуса",
+            description: "Набрать 100 XP",
+            unlocked: state.xp >= 100
+          },
+          {
+            icon: "🧢",
+            title: "Стильный герой",
+            description: "Купить шапку в магазине",
+            unlocked: state.boughtHat
+          },
+          {
+            icon: "🎤",
+            title: "Голос кампуса",
+            description: "Получить тег #Спикер",
+            unlocked: state.hasSpeakerTag
+          }
+        ];
+
+        $("#achievementList").innerHTML = achievements.map((item) => `
+          <div class="achievement ${item.unlocked ? "" : "locked"}">
+            <div class="badge">${item.icon}</div>
+            <div><strong>${item.title}</strong><small>${item.description}</small></div>
+            <span style="margin-left:auto" aria-label="${item.unlocked ? "Получено" : "Не получено"}">
+              ${item.unlocked ? "✅" : "🔒"}
+            </span>
+          </div>
+        `).join("");
+      }
+
+      function renderAvatarOptions() {
+        $("#avatarOptions").innerHTML = AVATARS.map((avatar) => `
+          <button class="avatar-choice ${avatar === state.avatar ? "selected" : ""}"
+            data-avatar="${avatar}" aria-label="Выбрать аватар ${avatar}"
+            aria-pressed="${avatar === state.avatar}">${avatar}</button>
+        `).join("");
+
+        $$(".avatar-choice").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.avatar = button.dataset.avatar;
+            saveState();
+            render();
+            showToast("Аватар обновлён!");
+          });
+        });
+      }
+
+      function renderRanking() {
+        const students = [
+          { name: "Алиса Ветрова", avatar: "🧝", xp: 840, tags: ["#Организатор", "#Командный_игрок"] },
+          { name: "Марк Орлов", avatar: "🛡️", xp: 720, tags: ["#Спикер", "#Исследователь"] },
+          { name: "София Миронова", avatar: "🦊", xp: 610, tags: ["#Волонтёр", "#Организатор"] },
+          { name: "Данил Соколов", avatar: "🧙", xp: 520, tags: ["#Спикер", "#Командный_игрок"] },
+          { name: "Ева Лебедева", avatar: "🐺", xp: 430, tags: ["#Исследователь"] },
+          { name: "Илья Павлов", avatar: "👨‍🎓", xp: 350, tags: ["#Организатор"] },
+          { name: "Полина Белова", avatar: "👩‍🎓", xp: 270, tags: ["#Командный_игрок"] },
+          { name: "Тимур Ким", avatar: "🧑‍🎓", xp: 190, tags: ["#Волонтёр"] },
+          { name: "Маша Крылова", avatar: "👩", xp: 120, tags: ["#Спикер"] },
+          { name: state.name, avatar: state.avatar, xp: state.xp, tags: state.hasSpeakerTag ? ["#Спикер"] : ["#Новичок"] }
+        ].sort((a, b) => b.xp - a.xp).slice(0, 10);
+
+        $("#rankingList").innerHTML = students.map((student, index) => `
+          <div class="rank-row">
+            <div class="rank-position">${index + 1}</div>
+            <div class="rank-avatar">${student.avatar}</div>
+            <div class="rank-info">
+              <strong>${escapeHtml(student.name)}${student.name === state.name ? " · Вы" : ""}</strong>
+              <div class="tags">${student.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
+            </div>
+            <div class="rank-xp">${student.xp} XP</div>
+          </div>
+        `).join("");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[character]);
+      }
+
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      function openModal(title, subtitle, content) {
+        $("#modalTitle").textContent = title;
+        $("#modalSubtitle").textContent = subtitle || "";
+        $("#modalContent").innerHTML = content;
+        $("#modalBackdrop").classList.add("open");
+        $("#closeModal").focus();
+      }
+
+      function closeModal() {
+        $("#modalBackdrop").classList.remove("open");
+      }
+
+      function setView(viewName) {
+        $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${viewName}`));
+        $$(".nav-btn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewName));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function earnActivity() {
+        const previousLevel = levelForXp(state.xp);
+        state.xp += 50;
+        state.coins += 10;
+        state.activities += 1;
+
+        const messages = ["Получено: +50 XP и +10 монет."];
+        if (Math.random() < DIAMOND_CHANCE) {
+          state.diamonds += 1;
+          messages.push("🎉 Выпал алмаз!");
+        }
+
+        const newLevel = levelForXp(state.xp);
+        if (newLevel > previousLevel) {
+          state.diamonds += 1;
+          messages.push(`✨ Новый уровень: ${newLevel}! Бонус: +1 алмаз.`);
+        }
+
+        saveState();
+        render();
+        showToast(messages.join(" "));
+      }
+
+      function openCustomShop() {
+        const hatStatus = state.boughtHat ? "Уже куплено" : "30 монет";
+        openModal("Магазин кастомизации", "Потрать монеты на стиль своего героя.", `
+          <div class="shop-item">
+            <div class="item-icon">${state.boughtHat ? "🧢" : "🎩"}</div>
+            <div class="item-info">
+              <strong>Шапка для Совы</strong>
+              <small>${state.boughtHat ? "Шапка уже в твоей коллекции." : "Косметический предмет · " + hatStatus}</small>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="primary-btn" id="buyHat" ${state.boughtHat || state.coins < 30 ? "disabled" : ""}>
+              ${state.boughtHat ? "Куплено" : "Купить за 30 🪙"}
+            </button>
+          </div>
+          <p class="small-note">Монеты — игровая валюта для косметических предметов.</p>
+        `);
+
+        $("#buyHat")?.addEventListener("click", () => {
+          if (state.boughtHat || state.coins < 30) return;
+          state.coins -= 30;
+          state.boughtHat = true;
+          saveState();
+          render();
+          closeModal();
+          showToast("Шапка куплена — Сова выглядит отлично! 🦉");
+        });
+      }
+
+      function openCoffee() {
+        openModal("Кофейня и магазин мерча", "Обменивай алмазы на товары — пока это демо.", `
+          <div class="shop-item">
+            <div class="item-icon">${state.boughtShirt ? "✅" : "👕"}</div>
+            <div class="item-info">
+              <strong>Футболка «Контр-Сити»</strong>
+              <small>${state.boughtShirt ? "Заказ оформлен в демо." : "2 алмаза · реальная выдача не подключена"}</small>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="primary-btn" id="buyShirt" ${state.boughtShirt || state.diamonds < 2 ? "disabled" : ""}>
+              ${state.boughtShirt ? "Уже куплено" : "Обменять за 2 💎"}
+            </button>
+          </div>
+          <p class="small-note">Покупка только демонстрационная: списание алмазов и заказ сохраняются в этом браузере.</p>
+        `);
+
+        $("#buyShirt")?.addEventListener("click", () => {
+          if (state.boughtShirt || state.diamonds < 2) return;
+          state.diamonds -= 2;
+          state.boughtShirt = true;
+          saveState();
+          render();
+          closeModal();
+          showToast("Демо-заказ футболки оформлен! 👕");
+        });
+      }
+
+      function openPlace(place) {
+        const places = {
+          admin: () => openModal("Администрация · Мэрия", "Компетенции и признание достижений.", `
+            <div class="card" style="margin:0;box-shadow:none">
+              <h3>Карта компетенций</h3>
+              <p>В полной версии администрация подтверждает роли и достижения студентов.</p>
+              <div class="tags" style="margin-top:12px">
+                <span class="tag">Наука</span><span class="tag">Спорт</span>
+                <span class="tag">Творчество</span><span class="tag">Общественная деятельность</span>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="secondary-btn" id="addSpeakerTag">${state.hasSpeakerTag ? "Тег #Спикер уже есть" : "Получить демо-тег #Спикер"}</button>
+              <button class="secondary-btn" id="openRating">Открыть рейтинг</button>
+            </div>
+          `),
+          profile: () => {
+            closeModal();
+            setView("profile");
+          },
+          custom: openCustomShop,
+          coffee: openCoffee,
+          library: () => openModal("Библиотека", "Знания помогают прокачивать навыки.", `
+            <div class="shop-item">
+              <div class="item-icon">📖</div>
+              <div class="item-info">
+                <strong>Подборка недели</strong>
+                <small>Лекции, полезные материалы и студенческие исследования.</small>
+              </div>
+            </div>
+            <p class="small-note">В демо-версии библиотека — информационная точка кампуса.</p>
+          `),
+          main: () => openModal("Главный корпус АГУ", "Учеба, встречи и новые возможности.", `
+            <div class="shop-item">
+              <div class="item-icon">🎓</div>
+              <div class="item-info">
+                <strong>Добро пожаловать в корпус!</strong>
+                <small>Загляни на доску объявлений, чтобы пройти демо-активность.</small>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="primary-btn" id="goToActivities">К активностям</button>
+            </div>
+          `),
+          bulletin: () => openModal("Доска объявлений", "События и активности кампуса.", `
+            <div class="shop-item">
+              <div class="item-icon">🤖</div>
+              <div class="item-info">
+                <strong>Лекция «Искусственный интеллект»</strong>
+                <small>Демо-событие · награда за участие: 50 XP и 10 монет.</small>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="primary-btn" id="takeActivity">Пройти активность</button>
+            </div>
+            <p class="small-note">В полноценной версии чек-ин подтверждается одноразовым QR-кодом мероприятия.</p>
+          `),
+          gazebo: () => openModal("Студенческая беседка", "Коворкинг, общение и командные проекты.", `
+            <div class="shop-item">
+              <div class="item-icon">🪑</div>
+              <div class="item-info">
+                <strong>Зона совместной работы</strong>
+                <small>Собирай команду, обсуждай идеи и готовься к мероприятиям.</small>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="secondary-btn" id="meetTeam">Найти команду</button>
+            </div>
+          `),
+          fountain: () => openModal("Центральный фонтан", "Сердце студенческого города.", `
+            <div class="shop-item">
+              <div class="item-icon">⛲</div>
+              <div class="item-info">
+                <strong>Добро пожаловать в Контр-Сити!</strong>
+                <small>Исследуй кампус, участвуй в событиях и собирай достижения.</small>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="primary-btn" id="fountainActivity">Пройти демо-активность</button>
+            </div>
+          `)
+        };
+
+        if (places[place]) places[place]();
+
+        $("#addSpeakerTag")?.addEventListener("click", () => {
+          state.hasSpeakerTag = true;
+          saveState();
+          render();
+          closeModal();
+          showToast("Демо-тег #Спикер добавлен в профиль!");
+        });
+
+        $("#openRating")?.addEventListener("click", () => {
+          closeModal();
+          setView("ranking");
+        });
+
+        $("#goToActivities")?.addEventListener("click", () => openPlace("bulletin"));
+
+        $("#takeActivity")?.addEventListener("click", () => {
+          closeModal();
+          earnActivity();
+        });
+
+        $("#fountainActivity")?.addEventListener("click", () => {
+          closeModal();
+          earnActivity();
+        });
+
+        $("#meetTeam")?.addEventListener("click", () => {
+          closeModal();
+          showToast("В полной версии здесь будет поиск команды.");
+        });
+      }
+
+      // Нижняя навигация
+      $$(".nav-btn").forEach((button) => {
+        button.addEventListener("click", () => setView(button.dataset.view));
+      });
+
+      // Кликабельные здания карты
+      $$(".building, .fountain").forEach((button) => {
+        button.addEventListener("click", () => openPlace(button.dataset.place));
+      });
+
+      $("#quickActivity").addEventListener("click", earnActivity);
+      $("#closeModal").addEventListener("click", closeModal);
+
+      $("#modalBackdrop").addEventListener("click", (event) => {
+        if (event.target === $("#modalBackdrop")) closeModal();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModal();
+      });
+
+      $("#resetButton").addEventListener("click", () => {
+        const confirmed = window.confirm("Сбросить весь демо-прогресс на этом устройстве?");
+        if (!confirmed) return;
+        state = { ...defaultState };
+        saveState();
+        render();
+        showToast("Демо-прогресс сброшен.");
+      });
+
+      $("#logoutButton").addEventListener("click", () => {
+        openModal("Демо-сеанс завершён", "В приложении нет подключённой авторизации.", `
+          <p class="small-note" style="margin-top:0">В полноценной версии здесь будет выход из аккаунта. Текущий демо-прогресс сохранён на устройстве.</p>
+          <div class="modal-actions">
+            <button class="primary-btn" id="returnToCity">Вернуться в город</button>
+          </div>
+        `);
+        $("#returnToCity").addEventListener("click", () => closeModal());
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
